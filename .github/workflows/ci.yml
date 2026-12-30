@@ -85,11 +85,17 @@ jobs:
           version: v2.16.0
 
   # Validate the release config on PRs that could affect it. `goreleaser check`
-  # is only a syntax linter, so a single-target snapshot *build* follows — it
-  # resolves the ldflags serverVersion symbol and so catches a rename that
-  # `check` alone would pass and a real release would fail. Make this a required
-  # check so a red result blocks (the `if:` skip-passing covers unrelated PRs,
-  # like the go jobs).
+  # is only a syntax linter, so a snapshot of the full release matrix follows —
+  # its build resolves the ldflags serverVersion symbol and so catches a rename
+  # that `check` alone would pass and a real release would fail.
+  #
+  # It also signs that snapshot, which checks the `signs:` arguments against the
+  # cosign a release installs. It covers nothing else about a release: not the
+  # keyless login, Sigstore's public log, the clean-checkout check, the release
+  # notes, publishing, or release.yml's own steps and permissions.
+  #
+  # Make this a required check so a red result blocks (the `if:` skip-passing
+  # covers unrelated PRs, like the go jobs).
   release-config:
     needs: detect-changes
     if: needs.detect-changes.outputs.release_config == 'true'
@@ -107,6 +113,30 @@ jobs:
           install-only: true
           version: "~> v2"
 
+      # Keep this pin equal to the one in release.yml, or the check signs with a
+      # different cosign than a release does.
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
       - run: goreleaser check
 
-      - run: goreleaser build --snapshot --single-target --clean
+      # Signs with a throwaway key in place of the keyless login. cosign reads
+      # each flag it is not given from a COSIGN_ variable, so the release's own
+      # `signs:` block runs unchanged. The signing config names no services, which
+      # keeps the test signature off Sigstore's public log.
+      - name: Build and sign a snapshot
+        env:
+          COSIGN_PASSWORD: throwaway
+        run: |
+          cosign generate-key-pair --output-key-prefix "$RUNNER_TEMP/snapshot"
+          cosign signing-config create --out "$RUNNER_TEMP/signing-config.json"
+          COSIGN_KEY="$RUNNER_TEMP/snapshot.key" \
+          COSIGN_SIGNING_CONFIG="$RUNNER_TEMP/signing-config.json" \
+            goreleaser release --snapshot --clean
+
+      - name: Verify the snapshot signature
+        run: |
+          cosign verify-blob \
+            --bundle dist/checksums.txt.sigstore.json \
+            --key "$RUNNER_TEMP/snapshot.pub" \
+            --insecure-ignore-tlog \
+            dist/checksums.txt

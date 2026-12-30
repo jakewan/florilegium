@@ -100,7 +100,18 @@ Each config names its own `corpus:` and its own `history:`, so one knob per inst
 
 ## Installing
 
-**Prebuilt binary** — download the archive for your platform from the [latest release](https://github.com/jakewan/florilegium/releases/latest), extract it, and put `florilegium` on your `PATH`. Each release ships cross-compiled binaries, a cosign-signed `checksums.txt`, and SLSA build provenance; exact verification commands accompany the release notes.
+**Prebuilt binary** — download the archive for your platform from the [latest release](https://github.com/jakewan/florilegium/releases/latest), extract it, and put `florilegium` on your `PATH`. Each release ships cross-compiled binaries, a cosign-signed `checksums.txt`, and SLSA build provenance.
+
+To verify a download, put `checksums.txt` and `checksums.txt.sigstore.json` beside the archive and run this with [cosign](https://docs.sigstore.dev/) 3, replacing `<tag>` with the release's tag. The first command checks that this repository's release workflow signed the checksums; the second checks the archive against them.
+
+```sh
+cosign verify-blob \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity "https://github.com/jakewan/florilegium/.github/workflows/release.yml@refs/tags/<tag>" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+sha256sum --check --ignore-missing checksums.txt   # macOS: shasum -a 256 --check --ignore-missing checksums.txt
+```
 
 **With `go install`:**
 
