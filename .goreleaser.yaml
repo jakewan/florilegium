@@ -26,7 +26,7 @@ builds:
     ldflags:
       - -s -w -X github.com/jakewan/florilegium/internal/server.serverVersion={{ .Tag }}
     # Deterministic archive/build timestamps. Not a bit-for-bit reproducibility
-    # claim — that would also need the Go patch pinned across mise/go.mod/CI.
+    # claim: the release workflow takes the latest GoReleaser v2.
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:

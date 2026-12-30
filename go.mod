@@ -1,5 +1,6 @@
 module github.com/jakewan/florilegium
 
+// Keep equal to the go version in mise.toml.
 go 1.27.5
 
 require (

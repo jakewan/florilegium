@@ -1,7 +1,7 @@
 [tools]
 git-cliff = "2.13.1"
-# Keep equal to the `go` line in go.mod. CI installs Go from there and `just vuln`
-# uses this one, so a gap makes the two scans check different standard libraries.
+# Keep equal to the `go` line in go.mod, which CI and releases build with. If this
+# one is newer, `just vuln` can pass on a standard library that releases don't use.
 go = "1.27.5"
 # Keep equal to the version in .github/workflows/ci.yml. It must be built with at
 # least the Go minor version above, or it refuses to run.
