@@ -30,6 +30,9 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # Keep this pin equal to the one in ci.yml's release-config job, which checks
+      # that they match and is where a cosign update that breaks signing shows up
+      # before a release.
       - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
 
       # install-only so the steps below can call goreleaser directly. Pinned to
@@ -49,6 +52,8 @@ jobs:
       # single source of truth (git-cliff writes it at release prep). Start after
       # the matched header; stop at the next section heading or the first
       # link-reference line, so the trailing [x.y.z]: refs are not swept in.
+      # Kept out of the checkout: GoReleaser refuses to release when
+      # `git status --porcelain` reports anything, and an untracked file counts.
       - name: Extract release notes
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -57,14 +62,14 @@ jobs:
             capture && /^## / { exit }
             capture && /^\[.*\]:/ { exit }
             capture { print }
-          ' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba}' > RELEASE_NOTES.md
-          if [ ! -s RELEASE_NOTES.md ]; then
+          ' CHANGELOG.md | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba}' > "$RUNNER_TEMP/RELEASE_NOTES.md"
+          if [ ! -s "$RUNNER_TEMP/RELEASE_NOTES.md" ]; then
             echo "::error::No release notes found for $GITHUB_REF_NAME in CHANGELOG.md"
             exit 1
           fi
 
       - name: Release
-        run: goreleaser release --clean --release-notes=RELEASE_NOTES.md
+        run: goreleaser release --clean --release-notes="$RUNNER_TEMP/RELEASE_NOTES.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

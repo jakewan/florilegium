@@ -100,7 +100,29 @@ Each config names its own `corpus:` and its own `history:`, so one knob per inst
 
 ## Installing
 
-**Prebuilt binary** — download the archive for your platform from the [latest release](https://github.com/jakewan/florilegium/releases/latest), extract it, and put `florilegium` on your `PATH`. Each release ships cross-compiled binaries, a cosign-signed `checksums.txt`, and SLSA build provenance; exact verification commands accompany the release notes.
+**Prebuilt binary** — download the archive for your platform from the [latest release](https://github.com/jakewan/florilegium/releases/latest), extract it, and put `florilegium` on your `PATH`. Each release ships cross-compiled binaries, a cosign-signed `checksums.txt`, and SLSA build provenance.
+
+To verify a download, put `checksums.txt` and `checksums.txt.sigstore.json` beside the archive and run this with [cosign](https://docs.sigstore.dev/) 3, replacing `<tag>` with the release's tag, such as `v0.1.0`. It checks that this repository's release workflow signed the checksums. These commands are for a Linux or macOS shell.
+
+```sh
+cosign verify-blob \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity "https://github.com/jakewan/florilegium/.github/workflows/release.yml@refs/tags/<tag>" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  checksums.txt
+```
+
+Only if that prints `Verified OK`, check the archive before extracting it, replacing `<archive>` with its exact file name. It must print `OK`. On Linux:
+
+```sh
+awk '$2 == "<archive>"' checksums.txt | sha256sum --check
+```
+
+On macOS:
+
+```sh
+awk '$2 == "<archive>"' checksums.txt | shasum -a 256 --check
+```
 
 **With `go install`:**
 

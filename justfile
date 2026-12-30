@@ -60,10 +60,11 @@ vuln:
 changelog:
     git cliff --unreleased
 
-# --snapshot skips cosign signing and never runs provenance (CI-only,
-# OIDC-bound), so this proves the build, not the hardening.
+# `goreleaser build` has no signing or provenance step, so this proves the build
+# alone. CI's release-config job covers the full release matrix and also signs
+# with a throwaway key.
 
-# Validate release config and dry-run a snapshot build (mirrors the CI gate)
+# Validate release config and dry-run a snapshot build
 release-check:
     goreleaser check
     goreleaser build --snapshot --single-target --clean
