@@ -49,6 +49,10 @@ tidy:
 verify:
     go mod verify
 
+# Scan dependencies and the standard library for known vulnerabilities
+vuln:
+    go tool govulncheck ./...
+
 # Preview the changelog git-cliff would generate from unreleased commits, to
 # review/polish before a release. See the ritual in .claude/rules/pr-conventions.md.
 

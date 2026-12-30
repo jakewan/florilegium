@@ -43,6 +43,7 @@ just lint        # golangci-lint run ./...
 just fmt         # gofmt -w .
 just tidy        # go mod tidy
 just verify      # go mod verify
+just vuln        # govulncheck: known vulnerabilities in deps and stdlib
 just install     # build and install to ~/.local/bin
 just changelog     # preview the unreleased changelog (git-cliff)
 just release-check # validate release config + snapshot build (goreleaser)
