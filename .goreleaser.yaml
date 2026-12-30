@@ -15,6 +15,7 @@ builds:
     binary: florilegium
     env:
       - CGO_ENABLED=0
+    # scripts/scan-vulnerabilities.sh scans these same platforms; change both.
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     # serverVersion is injected here AND in the justfile (its `version :=` /
