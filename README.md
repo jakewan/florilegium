@@ -115,13 +115,13 @@ cosign verify-blob \
 Only if that prints `Verified OK`, check the archive before extracting it, replacing `<archive>` with its exact file name. It must print `OK`. On Linux:
 
 ```sh
-grep -F "  <archive>" checksums.txt | sha256sum --check
+awk '$2 == "<archive>"' checksums.txt | sha256sum --check
 ```
 
 On macOS:
 
 ```sh
-grep -F "  <archive>" checksums.txt | shasum -a 256 --check
+awk '$2 == "<archive>"' checksums.txt | shasum -a 256 --check
 ```
 
 **With `go install`:**
