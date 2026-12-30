@@ -108,7 +108,7 @@ Each config names its own `corpus:` and its own `history:`, so one knob per inst
 go install github.com/jakewan/florilegium/cmd/florilegium@latest
 ```
 
-This needs the Go version named in `go.mod`. By default, an older Go downloads it for you.
+This needs the Go version named in `go.mod`. By default, Go 1.21 or later downloads it for you if yours is older.
 
 **From source** (the sibling tooling pattern):
 
