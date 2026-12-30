@@ -1,0 +1,43 @@
+name: Vulnerability scan
+
+# Deliberately unfiltered by path. A workflow-level `paths:` filter leaves a
+# required check permanently pending (see the detect-changes job in ci.yml), so
+# a job that always runs is the shape that can be promoted to a required check
+# later without restructuring its triggers. The scheduled run is the one that
+# matters most: an advisory published against an unchanged dependency is
+# invisible to every push-driven trigger.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Weekly. GitHub disables scheduled workflows in a public repository after 60
+    # days without repository activity, so an advisory published after that goes
+    # unreported until the workflow is enabled again.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # govulncheck is a tool dependency in go.mod, so its version is pinned and
+      # checksum-verified. It resolves the standard library it reports on from the
+      # go command on PATH, which setup-go takes from go.mod, as the release
+      # workflow does.
+      - name: Scan dependencies and standard library
+        run: ./scripts/scan-vulnerabilities.sh

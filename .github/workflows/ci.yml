@@ -57,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
 
-      # go-version-file keeps the Go version single-sourced in go.mod;
+      # go-version-file keeps CI's Go version single-sourced in go.mod;
       # setup-go@v6 enables module caching by default.
       - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6
         with:
@@ -78,11 +78,11 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # golangci-lint-action needs the version explicitly; this is the one
-      # intentional duplication of the pin in mise.toml.
+      # golangci-lint-action needs the version explicitly, so this deliberately
+      # duplicates the pin in mise.toml.
       - uses: golangci/golangci-lint-action@82606bf257cbaff209d206a39f5134f0cfbfd2ee # v9
         with:
-          version: v2.11.3
+          version: v2.16.0
 
   # Validate the release config on PRs that could affect it. `goreleaser check`
   # is only a syntax linter, so a single-target snapshot *build* follows — it
