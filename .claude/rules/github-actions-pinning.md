@@ -4,16 +4,18 @@ paths: ".github/workflows/*.yml"
 
 # GitHub Actions Pinning
 
-Pin every `uses:` action to a full commit SHA, with the human-readable version as a trailing comment:
+Pin every `uses:` action to a full commit SHA, with its full version as a trailing comment:
 
 ```yaml
-- uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+- uses: <owner>/<repo>@<full commit SHA> # vX.Y.Z
 ```
 
 This holds for **all** actions — GitHub-authored and third-party alike — so the supply chain is uniform and auditable: a tag can be repointed, a commit SHA cannot. The `github-actions` Dependabot ecosystem bumps the SHAs and updates the version comment, so pinning does not freeze versions.
 
-When adding or updating an action, resolve the tag to its SHA rather than using the bare tag:
+Write the full version, with nothing after it. Dependabot updates a comment only when it ends in the version of a tag on the old SHA. Once an action's `vX` tag moves off that SHA, a `# vX` comment stops matching, is skipped, and can end up naming the wrong version. Put any other note on the line above.
+
+When adding or updating an action, resolve its full version tag, not the moving `vX`, to a SHA rather than using the bare tag:
 
 ```sh
-gh api repos/<owner>/<repo>/commits/<tag> --jq '.sha'
+gh api repos/<owner>/<repo>/commits/<vX.Y.Z> --jq '.sha'
 ```
