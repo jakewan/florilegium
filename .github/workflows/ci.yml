@@ -80,7 +80,7 @@ jobs:
 
       # golangci-lint-action needs the version explicitly, so this deliberately
       # duplicates the pin in mise.toml.
-      - uses: golangci/golangci-lint-action@82606bf257cbaff209d206a39f5134f0cfbfd2ee # v9
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v9
         with:
           version: v2.16.0
 
